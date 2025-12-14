@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Industrial Report Generator</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Configure Tailwind for Manual Dark Mode -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-[#F8FAFC] dark:bg-slate-900 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+
+    <div class="min-h-screen flex">
+        <!-- Sidebar -->
+        <aside
+            class="fixed left-0 top-0 h-full w-64 bg-slate-900 text-white flex flex-col z-40 transition-all duration-300">
+            <div class="p-6 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                        <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg leading-tight">SmartReport AI</h1>
+                        <p class="text-xs text-slate-400">Industrial Edition</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="flex-1 p-4 gap-2 flex flex-col">
+                <a href="#" onclick="showSection('dashboard')" id="nav-dashboard"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-900/20 transition-all">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                <a href="#" onclick="showSection('input')" id="nav-input"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-all">
+                    <i data-lucide="file-plus" class="w-5 h-5"></i>
+                    <span class="font-medium">New Report</span>
+                </a>
+                <a href="#" onclick="showSection('history')" id="nav-history"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-all">
+                    <i data-lucide="files" class="w-5 h-5"></i>
+                    <span class="font-medium">History</span>
+                </a>
+                <a href="#" onclick="showSection('settings')" id="nav-settings"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-all mt-auto">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span class="font-medium">Settings</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="ml-64 w-full min-h-screen p-8">
+
+            <!-- Header -->
+            <header class="flex justify-between items-center mb-10">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Overview</h2>
+                    <p class="text-slate-500 dark:text-slate-400">Welcome back, Supervisor.</p>
+                </div>
+                <div class="flex items-center gap-4 relative">
+                    <div class="relative">
+                        <button onclick="toggleNotifications()"
+                            class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 relative">
+                            <i data-lucide="bell" class="w-6 h-6"></i>
+                            <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
+                        </button>
+                        <!-- Notifications Dropdown -->
+                        <div id="notifications-menu"
+                            class="absolute right-0 top-12 w-80 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-100 dark:border-slate-700 hidden py-2 z-50 fade-in">
+                            <div
+                                class="px-4 py-3 border-b border-slate-50 dark:border-slate-700 flex justify-between items-center">
+                                <p class="text-sm font-bold text-slate-800 dark:text-white">Notifications</p>
+                                <span class="text-xs text-blue-600 cursor-pointer">Mark all as read</span>
+                            </div>
+                            <div class="max-h-64 overflow-y-auto">
+                                <div
+                                    class="px-4 py-3 border-b border-slate-50 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer">
+                                    <p class="text-sm font-medium text-slate-800 dark:text-slate-200">New Report
+                                        Generated</p>
+                                    <p class="text-xs text-slate-500">Production Report for Shift A is ready.</p>
+                                    <p class="text-[10px] text-slate-400 mt-1">2 mins ago</p>
+                                </div>
+                                <div
+                                    class="px-4 py-3 border-b border-slate-50 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer">
+                                    <p class="text-sm font-medium text-slate-800 dark:text-slate-200">System Alert</p>
+                                    <p class="text-xs text-slate-500">High CPU usage detected on Node 4.</p>
+                                    <p class="text-[10px] text-slate-400 mt-1">1 hour ago</p>
+                                </div>
+                            </div>
+                            <div class="p-2 text-center border-t border-slate-50 dark:border-slate-700">
+                                <a href="#" class="text-xs font-medium text-blue-600 hover:underline">View All</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div onclick="toggleUserMenu()"
+                        class="w-10 h-10 rounded-full bg-slate-200 overflow-hidden border-2 border-white shadow-sm cursor-pointer hover:ring-2 hover:ring-slate-300 transition-all">
+                        <img src="https://ui-avatars.com/api/?name=Supervisor&background=0D8ABC&color=fff" alt="User">
+                    </div>
+
+                    <!-- User Dropdown -->
+                    <div id="user-menu"
+                        class="absolute right-0 top-14 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-100 dark:border-slate-700 hidden py-2 z-50 fade-in">
+                        <div class="px-4 py-2 border-b border-slate-50 dark:border-slate-700 mb-1">
+                            <p class="text-sm font-bold text-slate-800 dark:text-white">Alex Morgan</p>
+                            <p class="text-xs text-slate-500">Supervisor</p>
+                        </div>
+                        <a href="#" onclick="showSection('profile')"
+                            class="block px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600">Profile</a>
+                        <a href="#" onclick="showSection('settings')"
+                            class="block px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600">Settings</a>
+                        <div class="border-t border-slate-50 dark:border-slate-700 mt-1"></div>
+                        <a href="login.html"
+                            class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20">Logout</a>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="fade-in block">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div
+                        class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm transition-colors">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-3 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl">
+                                <i data-lucide="file-check" class="w-6 h-6"></i>
+                            </div>
+                            <span
+                                class="px-2 py-1 bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 text-xs font-bold rounded-lg">+12%</span>
+                        </div>
+                        <h3 class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase">Reports Generated
+                        </h3>
+                        <p class="text-3xl font-bold text-slate-800 dark:text-white mt-1" id="reports-count">1,248</p>
+                    </div>
+                    <div
+                        class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm transition-colors">
+                        <div class="flex justify-between items-start mb-4">
+                            <div
+                                class="p-3 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-xl">
+                                <i data-lucide="clock" class="w-6 h-6"></i>
+                            </div>
+                            <span
+                                class="px-2 py-1 bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 text-xs font-bold rounded-lg">-40m</span>
+                        </div>
+                        <h3 class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase">Time Saved (Avg)
+                        </h3>
+                        <p class="text-3xl font-bold text-slate-800 dark:text-white mt-1">2.5 hrs</p>
+                    </div>
+                    <div
+                        class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm transition-colors">
+                        <div class="flex justify-between items-start mb-4">
+                            <div
+                                class="p-3 bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 rounded-xl">
+                                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-slate-500 dark:text-slate-400 text-sm font-medium uppercase">Critical Incidents
+                        </h3>
+                        <p class="text-3xl font-bold text-slate-800 dark:text-white mt-1">3</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="lg:col-span-2 bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 h-[450px] flex flex-col fade-in-up transition-colors"
+                        style="animation-delay: 0.5s;">
+                        <div class="flex items-center justify-between mb-6">
+                            <div>
+                                <h3 class="text-xl font-semibold text-slate-800 dark:text-white">Production Output</h3>
+                                <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Total units per shift</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button
+                                    class="px-3 py-1 text-sm font-medium text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors">6M</button>
+                                <button
+                                    class="px-3 py-1 text-sm font-medium text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-lg transition-colors">1Y</button>
+                            </div>
+                        </div>
+                        <div class="flex-1 relative w-full h-full">
+                            <canvas id="prodChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-1 bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 h-[450px] flex flex-col fade-in-up transition-colors"
+                        style="animation-delay: 0.6s;">
+                        <div class="flex items-center justify-between mb-6">
+                            <div>
+                                <h3 class="text-xl font-semibold text-slate-800 dark:text-white">Downtime Analysis</h3>
+                                <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Last 7 days</p>
+                            </div>
+                        </div>
+                        <div class="flex-1 relative w-full h-full">
+                            <canvas id="activityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="bg-white dark:bg-slate-800 p-8 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm transition-colors">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-bold text-slate-800 dark:text-white">Recent Reports</h3>
+                        <button onclick="showSection('input')"
+                            class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">Create
+                            New</button>
+                    </div>
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="text-slate-400 text-xs uppercase font-semibold border-b border-slate-100">
+                                <th class="pb-3 pl-2">Report Name</th>
+                                <th class="pb-3">Type</th>
+                                <th class="pb-3">Date</th>
+                                <th class="pb-3">Status</th>
+                                <th class="pb-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm" id="reports-recent-table">
+                            <tr class="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                                <td class="py-4 pl-2 font-medium text-slate-700">Shift_Log_A_24</td>
+                                <td class="py-4 text-slate-500">Shift Report</td>
+                                <td class="py-4 text-slate-500">Oct 24, 2023</td>
+                                <td class="py-4"><span
+                                        class="px-2 py-1 bg-emerald-50 text-emerald-600 rounded text-xs font-medium">Completed</span>
+                                </td>
+                                <td class="py-4 text-right pr-2"><button onclick="viewReport('Shift_Log_A_24')"
+                                        class="text-blue-600 hover:underline">View</button></td>
+                            </tr>
+                            <tr class="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                                <td class="py-4 pl-2 font-medium text-slate-700">Prod_Line_B_Err</td>
+                                <td class="py-4 text-slate-500">Incident</td>
+                                <td class="py-4 text-slate-500">Oct 23, 2023</td>
+                                <td class="py-4"><span
+                                        class="px-2 py-1 bg-emerald-50 text-emerald-600 rounded text-xs font-medium">Completed</span>
+                                </td>
+                                <td class="py-4 text-right pr-2"><button onclick="viewReport('Prod_Line_B_Err')"
+                                        class="text-blue-600 hover:underline">View</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Input Section -->
+            <section id="input" class="hidden fade-in">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Form -->
+                    <div
+                        class="bg-white dark:bg-slate-800 p-8 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm h-fit transition-colors">
+                        <h3 class="text-xl font-bold text-slate-800 dark:text-white mb-6">Input Raw Industrial Data</h3>
+
+                        <!-- File Upload Zone -->
+                        <div class="mb-8 p-6 bg-slate-50 dark:bg-slate-700/50 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl text-center hover:bg-blue-50 dark:hover:bg-slate-700 hover:border-blue-400 transition-all cursor-pointer relative"
+                            id="drop-zone">
+                            <input type="file" id="fileUpload" multiple accept=".csv, .xlsx"
+                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                onchange="handleFileUpload(this.files)">
+                            <div class="pointer-events-none">
+                                <i data-lucide="upload-cloud" class="w-10 h-10 text-blue-500 mx-auto mb-3"></i>
+                                <p class="text-slate-700 font-medium">Click or Drag files to upload</p>
+                                <p class="text-slate-400 text-sm mt-1">Supports CSV, Excel (Multiple files)</p>
+                            </div>
+                            <div id="file-list" class="mt-4 text-left space-y-2 hidden"></div>
+                        </div>
+
+                        <form id="reportForm" onsubmit="generateReport(event)">
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label
+                                        class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Report
+                                        Type</label>
+                                    <select id="reportType"
+                                        class="w-full p-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+                                        <option value="Production">Production Report</option>
+                                        <option value="Shift">Shift Log</option>
+                                        <option value="Incident">Incident Report</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label
+                                        class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Date</label>
+                                    <input type="date" id="date"
+                                        class="w-full p-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Key
+                                    Metrics (JSON/CSV
+                                    format)</label>
+                                <textarea id="metrics" rows="3"
+                                    placeholder='{"units_produced": 450, "rejects": 12, "uptime": "98%"}'
+                                    class="w-full p-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white dark:placeholder-slate-400"></textarea>
+                            </div>
+
+                            <div class="mb-6">
+                                <label
+                                    class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Observations
+                                    / Shift
+                                    Notes</label>
+                                <textarea id="notes" rows="5"
+                                    placeholder="Enter raw notes here... e.g. Machine 4 stopped for 10 mins due to overheating. Shift handover completed smooth."
+                                    class="w-full p-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white dark:placeholder-slate-400"></textarea>
+                            </div>
+
+                            <button type="submit"
+                                class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold shadow-lg shadow-blue-600/20 transition-all flex justify-center items-center gap-2">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                                Generate with AI
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Preview -->
+                    <div class="flex flex-col h-full">
+                        <div id="loading"
+                            class="hidden flex-1 flex flex-col items-center justify-center bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-12 transition-colors">
+                            <div
+                                class="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4">
+                            </div>
+                            <p class="text-slate-500 dark:text-slate-400 font-medium">AI is structuring your report...
+                            </p>
+                        </div>
+
+                        <div id="result" class="hidden h-full flex flex-col">
+                            <div
+                                class="bg-white dark:bg-slate-800 p-8 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex-1 mb-4 overflow-y-auto max-h-[600px] transition-colors">
+                                <div
+                                    class="flex justify-between items-start mb-6 pb-6 border-b border-slate-100 dark:border-slate-700">
+                                    <div>
+                                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white" id="res-title">
+                                            Production Report
+                                        </h2>
+                                        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1" id="res-date">
+                                            Generated on: Today</p>
+                                    </div>
+                                    <div
+                                        class="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg uppercase tracking-wider">
+                                        AI Generated</div>
+                                </div>
+                                <div class="prose prose-slate dark:prose-invert max-w-none">
+                                    <div id="res-content"
+                                        class="text-slate-600 dark:text-slate-300 leading-relaxed space-y-4">
+                                        <!-- content -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <button onclick="downloadPDF()"
+                                    class="py-3 px-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-white rounded-xl font-medium transition-all flex justify-center items-center gap-2">
+                                    <i data-lucide="file-down" class="w-5 h-5 text-red-500"></i>
+                                    Download PDF
+                                </button>
+                                <button onclick="downloadExcel()"
+                                    class="py-3 px-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-white rounded-xl font-medium transition-all flex justify-center items-center gap-2">
+                                    <i data-lucide="sheet" class="w-5 h-5 text-green-600"></i>
+                                    Export Excel
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div id="empty-state"
+                            class="flex-1 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-800 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 p-12 transition-colors">
+                            <i data-lucide="file-text" class="w-12 h-12 text-slate-300 dark:text-slate-600 mb-4"></i>
+                            <p class="text-slate-400 dark:text-slate-500 font-medium text-center">Generated report will
+                                appear here</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History Section (Populated) -->
+            <section id="history" class="hidden fade-in">
+                <div
+                    class="bg-white dark:bg-slate-800 p-8 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm transition-colors">
+                    <h3 class="text-xl font-bold text-slate-800 dark:text-white mb-6">Report History Archive</h3>
+                    <div class="flex gap-4 mb-6">
+                        <input type="text" placeholder="Search history..."
+                            class="px-4 py-2 border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-700 dark:text-white rounded-lg text-sm w-64 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
+                        <select
+                            class="px-4 py-2 border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-700 dark:text-white rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
+                            <option>All Types</option>
+                            <option>Production</option>
+                            <option>Shift Log</option>
+                            <option>Incident</option>
+                        </select>
+                    </div>
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr
+                                class="text-slate-400 dark:text-slate-500 text-xs uppercase font-semibold border-b border-slate-100 dark:border-slate-700">
+                                <th class="pb-3 pl-2">Report Name</th>
+                                <th class="pb-3">Type</th>
+                                <th class="pb-3">Date</th>
+                                <th class="pb-3">Status</th>
+                                <th class="pb-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <tr
+                                class="border-b border-slate-50 dark:border-slate-700 hover:bg-slate-50/50 dark:hover:bg-slate-700/50 transition-colors">
+                                <td class="py-4 pl-2 font-medium text-slate-700 dark:text-slate-200">Prod_Week_40.xlsx
+                                </td>
+                                <td class="py-4 text-slate-500 dark:text-slate-400">Production</td>
+                                <td class="py-4 text-slate-500 dark:text-slate-400">Oct 15, 2023</td>
+                                <td class="py-4"><span
+                                        class="px-2 py-1 bg-emerald-50 text-emerald-600 rounded text-xs font-medium">Completed</span>
+                                </td>
+                                <td class="py-4 text-right pr-2"><button onclick="viewReport('Prod_Week_40.xlsx')"
+                                        class="text-blue-600 hover:underline">View</button></td>
+                            </tr>
+                            <tr
+                                class="border-b border-slate-50 dark:border-slate-700 hover:bg-slate-50/50 dark:hover:bg-slate-700/50 transition-colors">
+                                <td class="py-4 pl-2 font-medium text-slate-700 dark:text-slate-200">Inc_Machine_C.pdf
+                                </td>
+                                <td class="py-4 text-slate-500 dark:text-slate-400">Incident</td>
+                                <td class="py-4 text-slate-500 dark:text-slate-400">Oct 10, 2023</td>
+                                <td class="py-4"><span
+                                        class="px-2 py-1 bg-emerald-50 text-emerald-600 rounded text-xs font-medium">Completed</span>
+                                </td>
+                                <td class="py-4 text-right pr-2"><button onclick="viewReport('Inc_Machine_C.pdf')"
+                                        class="text-blue-600 hover:underline">View</button></td>
+                            </tr>
+                            <!-- More static history items could go here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="hidden fade-in">
+                <div
+                    class="bg-white dark:bg-slate-800 p-8 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm max-w-2xl transition-colors">
+                    <h3 class="text-xl font-bold text-slate-800 dark:text-white mb-6">Settings</h3>
+
+                    <div class="space-y-6">
+                        <div
+                            class="flex items-center justify-between pb-6 border-b border-slate-100 dark:border-slate-700">
+                            <div>
+                                <h4 class="font-medium text-slate-700 dark:text-slate-200">Email Notifications</h4>
+                                <p class="text-sm text-slate-500 dark:text-slate-400">Receive specific alerts via email.
+                                </p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" value="" class="sr-only peer" checked>
+                                <div
+                                    class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600">
+                                </div>
+                            </label>
+                        </div>
+
+                        <div
+                            class="flex items-center justify-between pb-6 border-b border-slate-100 dark:border-slate-700">
+                            <div>
+                                <h4 class="font-medium text-slate-700 dark:text-slate-200">Dark Mode (Beta)</h4>
+                                <p class="text-sm text-slate-500 dark:text-slate-400">Switch to dark interface theme.
+                                </p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()"
+                                    class="sr-only peer">
+                                <div
+                                    class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600">
+                                </div>
+                            </label>
+                        </div>
+
+                        <div>
+                            <h4 class="font-medium text-slate-700 mb-2">API Configuration</h4>
+                            <input type="password" value="sk-........................"
+                                class="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm text-slate-500 bg-slate-50"
+                                readonly>
+                            <p class="text-xs text-slate-400 mt-2">Managed by System Admin</p>
+                        </div>
+
+                        <div class="pt-4">
+                            <button
+                                class="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition">Save
+                                Changes</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile Section -->
+            <section id="profile" class="hidden fade-in">
+                <div
+                    class="bg-white dark:bg-slate-800 p-8 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm max-w-2xl">
+                    <div class="flex items-center gap-6 mb-8">
+                        <div
+                            class="w-24 h-24 rounded-full bg-slate-200 overflow-hidden border-4 border-slate-50 dark:border-slate-700 shadow-md">
+                            <img src="https://ui-avatars.com/api/?name=Supervisor&background=0D8ABC&color=fff"
+                                class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Alex Morgan</h2>
+                            <p class="text-slate-500 dark:text-slate-400">Shift Supervisor • SmartReport AI Admin</p>
+                            <span
+                                class="inline-block mt-2 px-3 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded-lg uppercase">Active</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div>
+                            <h3
+                                class="font-bold text-slate-800 dark:text-gray-100 mb-3 border-b border-slate-100 dark:border-slate-700 pb-2">
+                                Contact Information</h3>
+                            <div class="grid grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <p class="text-slate-400">Email</p>
+                                    <p class="text-slate-700 dark:text-slate-200 font-medium">
+                                        alex.morgan@smartfactory.com</p>
+                                </div>
+                                <div>
+                                    <p class="text-slate-400">Phone</p>
+                                    <p class="text-slate-700 dark:text-slate-200 font-medium">+1 (555) 019-2834</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3
+                                class="font-bold text-slate-800 dark:text-gray-100 mb-3 border-b border-slate-100 dark:border-slate-700 pb-2">
+                                Statistics</h3>
+                            <div class="grid grid-cols-3 gap-4">
+                                <div class="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl text-center">
+                                    <p class="text-2xl font-bold text-blue-600">128</p>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Reports Generated</p>
+                                </div>
+                                <div class="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl text-center">
+                                    <p class="text-2xl font-bold text-emerald-600">4.5</p>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Avg Rating</p>
+                                </div>
+                                <div class="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl text-center">
+                                    <p class="text-2xl font-bold text-purple-600">2y</p>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Tenure</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+
+            // Update Nav State
+            document.querySelectorAll('aside nav a').forEach(el => {
+                el.classList.remove('bg-blue-600', 'text-white', 'shadow-lg', 'shadow-blue-900/20');
+                el.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-slate-800');
+            });
+
+            if (id === 'dashboard') {
+                const nav = document.getElementById('nav-dashboard');
+                nav.classList.add('bg-blue-600', 'text-white', 'shadow-lg', 'shadow-blue-900/20');
+                nav.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-slate-800');
+            } else if (id === 'input') {
+                const nav = document.getElementById('nav-input');
+                nav.classList.add('bg-slate-800', 'text-white'); // Active state style variation
+                nav.classList.remove('text-slate-400');
+            }
+        }
+
+
+        async function handleFileUpload(files) {
+            if (files.length === 0) return;
+
+            const fileList = document.getElementById('file-list');
+            fileList.classList.remove('hidden');
+            fileList.innerHTML = '<p class="text-sm font-semibold text-slate-700">Uploading...</p>';
+
+            const formData = new FormData();
+            for (let i = 0; i < files.length; i++) {
+                formData.append('files', files[i]);
+                const item = document.createElement('div');
+                item.className = 'flex items-center gap-2 text-sm text-slate-600 bg-white p-2 rounded border border-slate-200';
+                item.innerHTML = `<i data-lucide="file" class="w-4 h-4"></i> ${files[i].name}`;
+                fileList.appendChild(item);
+            }
+            lucide.createIcons();
+
+            try {
+                const response = await fetch('/api/upload-files', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    fileList.innerHTML += `<p class="text-xs text-emerald-600 font-bold mt-2">✔ Processed ${result.total_rows} records from ${result.file_count} files.</p>`;
+
+                    // Update Dashboard Stats Mock
+                    document.getElementById('reports-count').innerText = (1248 + result.file_count).toLocaleString();
+                    document.getElementById('reports-recent-table').innerHTML = result.recent_html + document.getElementById('reports-recent-table').innerHTML;
+
+                    // Auto-fill metrics for the form
+                    document.getElementById('metrics').value = JSON.stringify(result.summary, null, 2);
+
+                    // UPDATE GRAPH
+                    if (result.graph_data && result.graph_data.labels.length > 0) {
+                        prodChart.data.labels = result.graph_data.labels;
+                        prodChart.data.datasets[0].data = result.graph_data.data;
+                        prodChart.update();
+                    }
+
+                    alert(`Successfully uploaded ${result.file_count} files! Dashboard updated.`);
+
+                } else {
+                    alert('Upload failed: ' + result.error);
+                }
+
+            } catch (error) {
+                console.error("Upload error:", error);
+                alert("Error Uploading files");
+            }
+        }
+
+        async function generateReport(e) {
+            e.preventDefault();
+
+            const type = document.getElementById('reportType').value;
+            const date = document.getElementById('date').value;
+            const metrics = document.getElementById('metrics').value;
+            const notes = document.getElementById('notes').value;
+
+            // UI Loading
+            document.getElementById('empty-state').classList.add('hidden');
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('loading').classList.remove('hidden');
+
+            try {
+                // Mock Backend Call similar to what real AI would do
+                // In production, this would fetch('/api/generate', { method: 'POST', body: ... })
+
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type, date, metrics, notes })
+                });
+
+                const data = await response.json();
+
+                // Simulate delay if response is too fast (for "AI" effect)
+                if (!response.ok) throw new Error("API Error");
+
+                setTimeout(() => {
+                    document.getElementById('loading').classList.add('hidden');
+                    document.getElementById('result').classList.remove('hidden');
+
+                    document.getElementById('res-title').innerText = type + " Report";
+                    document.getElementById('res-date').innerText = "For Date: " + (date || "Today");
+                    document.getElementById('res-content').innerHTML = data.report.replace(/\n/g, '<br>');
+
+                }, 1500);
+
+            } catch (error) {
+                console.error(error);
+                // Fallback for prototype if backend isn't running
+                setTimeout(() => {
+                    document.getElementById('loading').classList.add('hidden');
+                    document.getElementById('result').classList.remove('hidden');
+                    document.getElementById('res-content').innerHTML = `
+                        <p class="font-bold text-slate-800">Executive Summary</p>
+                        <p>Based on the input data for the ${type}, operations were generally stable. Production metrics indicate a throughput consistent with weekly averages.</p>
+                        <hr class="my-4 border-slate-100">
+                        <p class="font-bold text-slate-800">Key Observations</p>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><strong>Metrics Analysis:</strong> ${metrics || 'Standard output achieved.'}</li>
+                            <li><strong>Operational Notes:</strong> ${notes || 'No significant anomalies reported.'}</li>
+                            <li><strong>AI Insight:</strong> Efficiency could be improved by 5% by optimizing shift handover times mentioned in the notes.</li>
+                        </ul>
+                    `;
+                }, 1500);
+            }
+        }
+
+        function viewReport(filename) {
+            // Switch to input section and show result
+            showSection('input');
+
+            // Hide Input Form, Show Result
+            document.getElementById('reportForm').parentElement.classList.add('hidden'); // Hide Left side form temporary? No, let's just use the preview area
+            // Actually, let's just populate the "Preview" area and scroll to it.
+
+            document.getElementById('empty-state').classList.add('hidden');
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('result').classList.remove('hidden');
+
+            document.getElementById('res-title').innerText = "Report: " + filename;
+            document.getElementById('res-date').innerText = "Viewed on: " + new Date().toLocaleDateString();
+
+            document.getElementById('res-content').innerHTML = `
+                <p class="font-bold text-slate-800">Archived Report View</p>
+                <p>Displaying cached data for <strong>${filename}</strong>.</p>
+                <hr class="my-4 border-slate-100">
+                <p class="font-bold text-slate-800">Summary Statistics</p>
+                <ul class="list-disc pl-5 space-y-2">
+                    <li><strong>Status:</strong> Processed & Verified</li>
+                    <li><strong>Data Points:</strong> 150+ records analyzed</li>
+                    <li><strong>Compliance:</strong> 100% adherence to reporting standards.</li>
+                </ul>
+                <div class="mt-4 p-4 bg-blue-50 rounded-lg text-sm text-blue-800">
+                    <strong>AI Insight:</strong> This report shows stable production trends similar to the weekly average.
+                </div>
+            `;
+        }
+
+        function toggleUserMenu() {
+            document.getElementById('user-menu').classList.toggle('hidden');
+        }
+
+        // Close user menu when clicking outside
+        document.addEventListener('click', function (event) {
+            const menu = document.getElementById('user-menu');
+            if (!menu.classList.contains('hidden') && !menu.contains(event.target) && !avatar.contains(event.target)) {
+                menu.classList.add('hidden');
+            }
+
+            // Close notifications when clicking outside
+            const notifMenu = document.getElementById('notifications-menu');
+            const bell = document.querySelector('[onclick="toggleNotifications()"]');
+            if (notifMenu && !notifMenu.classList.contains('hidden') && !notifMenu.contains(event.target) && !bell.contains(event.target)) {
+                notifMenu.classList.add('hidden');
+            }
+        });
+
+        function toggleNotifications() {
+            document.getElementById('notifications-menu').classList.toggle('hidden');
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+        }
+
+        function downloadPDF() {
+            // Simple approach for prototype: Print to PDF
+            const content = document.getElementById('result').innerHTML;
+            const printWindow = window.open('', '', 'height=600,width=800');
+            printWindow.document.write('<html><head><title>Report PDF</title>');
+            printWindow.document.write('<script src="https://cdn.tailwindcss.com"><\/script>'); // Re-inject tailwind for styling
+            printWindow.document.write('</head><body class="p-10">');
+            printWindow.document.write(content);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        function downloadExcel() {
+            // Export data to CSV which opens in Excel
+            const type = document.getElementById('reportType').value;
+            const date = document.getElementById('date').value || new Date().toISOString().split('T')[0];
+            const reportText = document.getElementById('res-content').innerText;
+
+            // Simple 2-column CSV structure
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Field,Value\n";
+            csvContent += `Report Type,${type}\n`;
+            csvContent += `Date,${date}\n`;
+            csvContent += `Content,"${reportText.replace(/"/g, '""')}"\n`; // Escape quotes
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `${type}_Report_${date}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Chart Configuration
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#94a3b8';
+
+        // Production Chart (Bar) - formerly Revenue
+        const ctxProd = document.getElementById('prodChart').getContext('2d');
+
+        let prodChart = new Chart(ctxProd, {
+            type: 'bar',
+            data: {
+                labels: ['Shift A', 'Shift B', 'Shift C'],
+                datasets: [{
+                    label: 'Production Output',
+                    data: [0, 0, 0], // Initial Empty Data
+                    backgroundColor: '#3b82f6',
+                    borderRadius: 6,
+                    barPercentage: 0.5,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1e293b',
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        border: { display: false }
+                    },
+                    y: {
+                        border: { display: false },
+                        grid: { color: '#f1f5f9', borderDash: [4, 4] },
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Activity Chart (Bar)
+        const ctxActivity = document.getElementById('activityChart').getContext('2d');
+        new Chart(ctxActivity, {
+            type: 'bar',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Users',
+                    data: [1240, 1450, 1800, 1600, 2100, 1800, 1500],
+                    backgroundColor: '#64748B',
+                    borderRadius: 4,
+                    barPercentage: 0.6,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1e293b',
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        border: { display: false }
+                    },
+                    y: {
+                        display: false,
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
