@@ -105,8 +105,8 @@
             <!-- Header -->
             <header class="flex justify-between items-center mb-10">
                 <div>
-                    <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Overview</h2>
-                    <p class="text-slate-500 dark:text-slate-400">Welcome back, Supervisor.</p>
+                    <h2 class="text-2xl font-bold text-slate-800 dark:text-white" id="header-greeting">Overview</h2>
+                    <p class="text-slate-500 dark:text-slate-400" id="header-sub">Welcome back, Supervisor.</p>
                 </div>
                 <div class="flex items-center gap-4 relative">
                     <div class="relative">
@@ -145,15 +145,16 @@
                     </div>
                     <div onclick="toggleUserMenu()"
                         class="w-10 h-10 rounded-full bg-slate-200 overflow-hidden border-2 border-white shadow-sm cursor-pointer hover:ring-2 hover:ring-slate-300 transition-all">
-                        <img src="https://ui-avatars.com/api/?name=Supervisor&background=0D8ABC&color=fff" alt="User">
+                        <img id="nav-avatar"
+                            src="https://ui-avatars.com/api/?name=Supervisor&background=0D8ABC&color=fff" alt="User">
                     </div>
 
                     <!-- User Dropdown -->
                     <div id="user-menu"
                         class="absolute right-0 top-14 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-100 dark:border-slate-700 hidden py-2 z-50 fade-in">
                         <div class="px-4 py-2 border-b border-slate-50 dark:border-slate-700 mb-1">
-                            <p class="text-sm font-bold text-slate-800 dark:text-white">Alex Morgan</p>
-                            <p class="text-xs text-slate-500">Supervisor</p>
+                            <p class="text-sm font-bold text-slate-800 dark:text-white" id="menu-name">Alex Morgan</p>
+                            <p class="text-xs text-slate-500" id="menu-role">Supervisor</p>
                         </div>
                         <a href="#" onclick="showSection('profile')"
                             class="block px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600">Profile</a>
@@ -538,12 +539,15 @@
                     <div class="flex items-center gap-6 mb-8">
                         <div
                             class="w-24 h-24 rounded-full bg-slate-200 overflow-hidden border-4 border-slate-50 dark:border-slate-700 shadow-md">
-                            <img src="https://ui-avatars.com/api/?name=Supervisor&background=0D8ABC&color=fff"
+                            <img id="profile-avatar"
+                                src="https://ui-avatars.com/api/?name=Supervisor&background=0D8ABC&color=fff"
                                 class="w-full h-full object-cover">
                         </div>
                         <div>
-                            <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Alex Morgan</h2>
-                            <p class="text-slate-500 dark:text-slate-400">Shift Supervisor • SmartReport AI Admin</p>
+                            <h2 class="text-2xl font-bold text-slate-800 dark:text-white" id="profile-name">Alex Morgan
+                            </h2>
+                            <p class="text-slate-500 dark:text-slate-400"><span id="profile-role">Shift
+                                    Supervisor</span> • SmartReport AI Admin</p>
                             <span
                                 class="inline-block mt-2 px-3 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded-lg uppercase">Active</span>
                         </div>
@@ -557,12 +561,13 @@
                             <div class="grid grid-cols-2 gap-4 text-sm">
                                 <div>
                                     <p class="text-slate-400">Email</p>
-                                    <p class="text-slate-700 dark:text-slate-200 font-medium">
+                                    <p class="text-slate-700 dark:text-slate-200 font-medium" id="profile-email">
                                         alex.morgan@smartfactory.com</p>
                                 </div>
                                 <div>
-                                    <p class="text-slate-400">Phone</p>
-                                    <p class="text-slate-700 dark:text-slate-200 font-medium">+1 (555) 019-2834</p>
+                                    <p class="text-slate-400">Department</p>
+                                    <p class="text-slate-700 dark:text-slate-200 font-medium" id="profile-dept">
+                                        Production</p>
                                 </div>
                             </div>
                         </div>
@@ -588,6 +593,47 @@
                     </div>
                 </div>
             </section>
+
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    loadUserProfile();
+                });
+
+                function loadUserProfile() {
+                    const profileStr = localStorage.getItem('user-profile');
+                    if (profileStr) {
+                        try {
+                            const profile = JSON.parse(profileStr);
+                            const name = profile.full_name || 'User';
+                            const role = profile.role || 'Member';
+                            const email = profile.email || localStorage.getItem('user-email') || '';
+                            const dept = profile.department || 'General';
+
+                            // Greeting
+                            document.getElementById('header-greeting').innerText = 'Overview'; // Keep static or dynamic
+                            document.getElementById('header-sub').innerText = `Welcome back, ${name}.`;
+
+                            // Menu
+                            document.getElementById('menu-name').innerText = name;
+                            document.getElementById('menu-role').innerText = role;
+
+                            // Profile Section
+                            document.getElementById('profile-name').innerText = name;
+                            document.getElementById('profile-role').innerText = role;
+                            document.getElementById('profile-email').innerText = email;
+                            document.getElementById('profile-dept').innerText = dept;
+
+                            // Avatars
+                            const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0D8ABC&color=fff`;
+                            document.getElementById('nav-avatar').src = avatarUrl;
+                            document.getElementById('profile-avatar').src = avatarUrl;
+
+                        } catch (e) {
+                            console.error("Error loading profile", e);
+                        }
+                    }
+                }
+            </script>
 
 
 
